@@ -83,12 +83,12 @@ The app uses `HashRouter` (`react-router-dom`), includes `public/404.html` redir
 1. Push this repository to GitHub (`main` branch).
 2. In your GitHub repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions** (do **not** choose "Deploy from a branch" on `main / (root)`, because serving raw unbuilt `/src/main.tsx` results in a blank white page).
 3. Production builds default to relative `./` asset paths (`vite.config.ts`), so both the included `.github/workflows/deploy.yml` workflow and `gh-pages` deployments of `dist/` work seamlessly on project subpaths (`https://<username>.github.io/<repo-name>/`) and root domains.
-4. Add your GitHub Pages domain (`<username>.github.io`) to **Firebase Console → Authentication → Settings → Authorized domains** so Google Sign-In popups work on the live GitHub Pages URL.
+4. Add your exact GitHub Pages hostname (e.g., `<your-github-username>.github.io`, without `https://` or `/<repo-name>`) under **Firebase Console → Project `promising-deployment-vkpm1` → Authentication → Settings → Authorized domains** so Google Sign-In popups work on the live GitHub Pages URL.
 
 ---
 
 ## Troubleshooting
 
-- **`auth/unauthorized-domain`**: Add your hosting domain (e.g., `localhost` or `yourname.github.io`) under Firebase Console → Authentication → Settings → Authorized domains.
+- **`auth/unauthorized-domain`**: Open the exact Firebase project **`promising-deployment-vkpm1`** in Firebase Console → **Authentication → Settings → Authorized domains** and add your exact hostname (e.g., `<your-github-username>.github.io` or custom domain, without `https://` or path segments; do **not** add just `github.io`).
 - **`auth/operation-not-allowed`**: Enable the Email/Password provider in Firebase Console → Authentication → Sign-in method (or sign in with Google).
 - **Newsletter Dispatch**: Subscribers are stored securely in Firestore `newsletterSubscribers` and exportable as CSV from **Admin Dashboard → SEO, Inbox & Newsletter**. Automated bulk email delivery requires connecting an external email provider (e.g., MailerLite, Resend, or Cloud Functions).

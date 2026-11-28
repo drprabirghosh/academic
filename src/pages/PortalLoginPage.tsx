@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import firebaseConfig from '../../firebase-applet-config.json';
 
 export const PortalLoginPage: React.FC<{ initialTab?: 'student' | 'register' | 'admin' }> = ({
   initialTab = 'student',
@@ -38,7 +39,14 @@ export const PortalLoginPage: React.FC<{ initialTab?: 'student' | 'register' | '
       await signInWithGoogle();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
-      setError(msg);
+      if (msg.includes('unauthorized-domain')) {
+        const host = window.location.hostname;
+        setError(
+          `This domain ("${host}") is not authorized for Google Sign-In. In Firebase Console, open project "${firebaseConfig.projectId}" → Authentication → Settings → Authorized domains, click "Add domain", and enter "${host}" (without https:// or path).`
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }
