@@ -109,8 +109,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [usingSeedFallback, setUsingSeedFallback] = useState(true);
 
   const [darkMode, setDarkModeState] = useState<boolean>(() => {
-    const saved = localStorage.getItem('pg_theme_dark');
-    if (saved !== null) return saved === 'true';
+    try {
+      const saved = localStorage.getItem('pg_theme_dark');
+      if (saved !== null) return saved === 'true';
+    } catch {
+      // ignore storage access errors
+    }
     return false;
   });
 
@@ -125,13 +129,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setDarkMode = useCallback((val: boolean) => {
     setDarkModeState(val);
-    localStorage.setItem('pg_theme_dark', String(val));
+    try {
+      localStorage.setItem('pg_theme_dark', String(val));
+    } catch {
+      // ignore storage access errors
+    }
   }, []);
 
   const recordDocAccess = useCallback((docId: string) => {
     setRecentDocIds((prev) => {
       const next = [docId, ...prev.filter((id) => id !== docId)].slice(0, 8);
-      localStorage.setItem('pg_recent_docs', JSON.stringify(next));
+      try {
+        localStorage.setItem('pg_recent_docs', JSON.stringify(next));
+      } catch {
+        // ignore storage access errors
+      }
       return next;
     });
   }, []);
