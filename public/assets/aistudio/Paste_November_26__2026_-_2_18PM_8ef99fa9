@@ -1,0 +1,1248 @@
+# PROJECT PROMPT: BUILD A COMPLETE ACADEMIC WEBSITE AND EDUCATIONAL BLOG
+
+## 1. Project Overview
+
+Build a modern, professional, visually appealing, fully responsive, and highly customizable academic website named **"Dr. Prabir Ghosh"**.
+
+The website will serve as my personal academic website, educational blog, teaching resource portal, and academic profile. I am an Assistant Professor at a private engineering college and teach engineering subjects such as Control Systems, Mobile Communication and Networks, Internet of Things (IoT), Electronics and Communication Engineering, wireless communication, and related engineering subjects.
+
+The website must be designed as a complete, functional web application rather than a static template. It must have a beautiful public-facing website, a secure and comprehensive admin dashboard, a student authentication system, a subject-wise educational resource management system, a blog management system, and a document upload/download system.
+
+The website should be developed with future expansion in mind. I should be able to add new subjects, academic pages, course materials, blog categories, documents, and other educational resources without modifying the source code manually.
+
+The complete website source code should be compatible with GitHub and deployable using GitHub Pages or an appropriate GitHub-based deployment workflow. Use a secure backend service where required for authentication, databases, document storage, and restricted content.
+
+## 2. Technology Stack and Architecture
+
+Use a modern, maintainable, and reliable technology stack.
+
+Preferred technologies:
+
+- React with TypeScript.
+- Vite as the frontend build tool.
+- Tailwind CSS or another modern responsive styling framework.
+- Firebase Authentication for secure login and account management.
+- Firestore for storing website content, blog posts, subjects, student accounts, settings, and document metadata.
+- Firebase Storage for storing lecture notes, educational documents, images, and downloadable files.
+- Firebase Security Rules for access control.
+- GitHub for source code management.
+- GitHub Actions for automated deployment where compatible.
+- GitHub Pages for hosting the frontend, where suitable.
+
+If GitHub Pages is not suitable for a specific backend-dependent feature, implement that feature using Firebase or another appropriate backend service without compromising security.
+
+The website should have a clear separation between:
+
+1. Public website.
+2. Student portal.
+3. Admin dashboard.
+4. Backend services and database.
+5. Document and media storage.
+
+Do not expose private Firebase configuration, API secrets, admin credentials, or sensitive backend information.
+
+Firebase client configuration may be used where appropriate, but authentication, authorization, and access to restricted content must be enforced using backend security rules, not merely frontend visibility conditions.
+
+## 3. Website Design and Visual Identity
+
+Create a premium-looking academic website with a modern, elegant, professional, and minimal design.
+
+The design should reflect the identity of an engineering faculty member, researcher, educator, and academic content creator.
+
+### Visual design requirements
+
+- Modern academic website layout.
+- Professional typography.
+- Clean white or light-background design by default.
+- Navy blue, slate blue, charcoal, and subtle accent colors.
+- Modern card-based layout.
+- Minimal unnecessary animations.
+- Elegant hover effects.
+- Responsive navigation menu.
+- Professional footer.
+- Subtle shadows and borders.
+- Consistent spacing and typography.
+- Modern icons.
+- Smooth navigation and transitions.
+- Accessibility-friendly contrast.
+- Responsive layout for mobile, tablet, laptop, and desktop.
+- Optional dark mode.
+- Fully editable color palette.
+- Fully editable typography.
+- Fully editable layout components.
+- Customizable homepage sections.
+- Professional academic branding.
+
+The design should not look like a generic commercial blog template. It should look like a modern personal academic portal with educational resources, academic publications, teaching materials, and professional information.
+
+## 4. Website Navigation and Main Pages
+
+Create the following pages with a modern navigation system.
+
+### A. Home Page
+
+Create a professional homepage featuring:
+
+- Hero section.
+- Name: Dr. Prabir Ghosh.
+- Professional designation: Assistant Professor.
+- A short professional introduction.
+- Profile photograph placeholder.
+- Welcome message.
+- Quick access to academic resources.
+- Latest blog articles.
+- Latest lecture notes.
+- Subject/course cards.
+- Academic research highlights.
+- Featured educational content.
+- Quick links to biography, teaching resources, blog, and contact.
+- Social media links.
+- Newsletter subscription section.
+- Footer.
+
+The homepage should be fully editable from the admin dashboard.
+
+The admin should be able to:
+
+- Change the headline.
+- Change the subtitle.
+- Edit the introduction.
+- Upload or change the profile image.
+- Change button text.
+- Change button links.
+- Add or remove homepage sections.
+- Rearrange homepage sections.
+- Hide or show sections.
+- Select featured subjects.
+- Select featured blog posts.
+- Select featured documents.
+- Customize background colors and styles.
+
+### B. About / Academic Biography Page
+
+Create a separate publicly accessible academic biography page.
+
+This page should contain:
+
+- Professional biography.
+- Academic qualifications.
+- Educational background.
+- Ph.D. details.
+- Research interests.
+- Teaching experience.
+- Academic experience.
+- Research publications.
+- Professional memberships.
+- Academic achievements.
+- Awards and recognitions.
+- Research projects.
+- Conference participation.
+- Professional activities.
+- Academic profile links.
+- Google Scholar.
+- ORCID.
+- ResearchGate.
+- Web of Science Researcher Profile.
+- LinkedIn.
+- IEEE membership information.
+- Contact information.
+
+All sections must be editable from the admin dashboard.
+
+Allow the admin to add, edit, delete, reorder, hide, and show biography sections.
+
+Allow uploading a professional CV in PDF format with a downloadable CV button.
+
+Do not invent academic achievements, publications, qualifications, or affiliations. Use editable placeholder content where actual information is not provided.
+
+### C. Teaching and Academic Resources Page
+
+Create a dedicated Teaching and Learning Resources page.
+
+Organize resources using the following hierarchy:
+
+- Academic year.
+- Semester.
+- Subject.
+- Course.
+- Unit.
+- Topic.
+- Resource type.
+
+The page should display subject cards with:
+
+- Subject name.
+- Subject code.
+- Short description.
+- Semester.
+- Course/program information.
+- Thumbnail or icon.
+- Number of available resources.
+- View resources button.
+
+Allow students to search and filter subjects.
+
+The admin must be able to create new subjects without editing the code.
+
+### D. Subject Pages
+
+Create individual subject pages for each subject.
+
+Initially, create the following sample subjects:
+
+1. Control Systems.
+2. Mobile Communication and Networks.
+3. Internet of Things.
+4. Wireless Communication.
+5. Electronics and Communication Engineering.
+6. Other Subjects.
+
+These are sample subjects. The administrator must be able to create new subjects, rename existing subjects, edit them, delete them, and reorganize them.
+
+Each subject page should contain:
+
+- Subject title.
+- Subject code.
+- Course/program.
+- Semester.
+- Academic year.
+- Subject description.
+- Syllabus.
+- Unit-wise content.
+- Lecture notes.
+- Presentation files.
+- Assignments.
+- Question banks.
+- Laboratory manuals.
+- Practical materials.
+- Reference books.
+- Useful external links.
+- Announcements.
+- Other downloadable educational materials.
+
+Allow the admin to create multiple sections within a subject.
+
+The admin should be able to create, edit, delete, reorder, hide, or show these sections.
+
+### E. Lecture Notes and Document Repository
+
+This is one of the most important features of the website.
+
+Create a professional lecture-notes repository where I can upload daily class lecture notes and other educational documents.
+
+Supported file formats should include:
+
+- PDF.
+- DOC.
+- DOCX.
+- PPT.
+- PPTX.
+- XLS.
+- XLSX.
+- ZIP.
+- Images such as JPG, PNG, and WebP where appropriate.
+
+For each uploaded document, allow the administrator to provide:
+
+- Document title.
+- Short description.
+- Subject.
+- Unit.
+- Topic.
+- Lecture number.
+- Upload date.
+- Academic year.
+- Semester.
+- Document type.
+- File name.
+- Optional thumbnail.
+- Optional tags.
+- Visibility settings.
+- Download permissions.
+
+Each document should appear as a modern document card or resource list item.
+
+The document card should display:
+
+- Document title.
+- Subject name.
+- Unit or topic.
+- File type.
+- File size.
+- Upload date.
+- Short description.
+- Preview button where supported.
+- Download button.
+
+Students should be able to click on a document to open or preview it where the file format permits.
+
+Students should be able to download the document when permitted.
+
+PDF documents should support in-browser viewing.
+
+For other document formats, provide download options and preview where technically supported.
+
+The admin should be able to:
+
+- Upload multiple files.
+- Upload files using drag-and-drop.
+- Edit document details.
+- Replace an existing document.
+- Delete a document.
+- Move documents between subjects.
+- Organize documents by unit and topic.
+- Search uploaded documents.
+- Filter documents by subject, semester, unit, type, and date.
+- Set documents as featured.
+- Set documents as public or restricted.
+- Manage document access.
+- View upload progress.
+- View upload errors.
+- Manage file storage.
+
+Documents must be stored in a secure storage system rather than relying on publicly accessible GitHub repository files.
+
+### F. Blog Page
+
+Create a modern educational blog.
+
+The blog should support articles on:
+
+- Control Systems.
+- Mobile Communication.
+- Internet of Things.
+- Electronics.
+- Communication Engineering.
+- Wireless Networks.
+- Antenna Engineering.
+- Engineering Education.
+- Research.
+- Tutorials.
+- Technology.
+- Academic guidance.
+- Student projects.
+- Other educational topics.
+
+The blog page should contain:
+
+- Featured article.
+- Recent posts.
+- Categories.
+- Tags.
+- Search.
+- Pagination.
+- Article cards.
+- Article thumbnails.
+- Publication dates.
+- Reading time.
+- Author information.
+- Related posts.
+
+Create an attractive blog article page with:
+
+- Article title.
+- Subtitle.
+- Author.
+- Publication date.
+- Updated date.
+- Featured image.
+- Article content.
+- Table of contents where appropriate.
+- Headings and subheadings.
+- Images.
+- Captions.
+- Tables.
+- Code blocks.
+- Mathematical equations.
+- References.
+- Related articles.
+- Social sharing buttons.
+- Comments section that can be enabled or disabled by the admin.
+
+The blog editor should support rich text editing.
+
+Include the following editing capabilities:
+
+- Bold.
+- Italic.
+- Underline.
+- Headings.
+- Paragraphs.
+- Bullet lists.
+- Numbered lists.
+- Tables.
+- Images.
+- Image captions.
+- Links.
+- Blockquotes.
+- Code blocks.
+- Mathematical expressions where supported.
+- Embedded videos.
+- YouTube links.
+- Document attachments.
+
+The blog editor should support autosaving drafts.
+
+Provide the following publishing statuses:
+
+- Draft.
+- Published.
+- Scheduled, if scheduling is supported.
+- Archived.
+
+The admin should be able to edit, delete, duplicate, preview, publish, unpublish, and archive blog posts.
+
+## 5. Student Login and Protected Content System
+
+Implement a secure student authentication system.
+
+Students must be able to create accounts or register through an administrator-controlled process.
+
+The authentication system should support:
+
+- Email and password login.
+- Registration.
+- Email verification.
+- Forgot password.
+- Password reset.
+- Logout.
+- Account profile.
+- Change password.
+- Account status.
+- Login error handling.
+
+Allow the admin to choose whether students can:
+
+- Register independently.
+- Register only with approval.
+- Register using an invitation.
+- Login using an approved account.
+
+Create a student dashboard with:
+
+- Welcome message.
+- Student profile.
+- Available subjects.
+- Recently uploaded notes.
+- Recently accessed resources, if supported.
+- Announcements.
+- Downloadable documents.
+- Logout button.
+
+Students should not have access to the admin dashboard.
+
+### Content access control
+
+Implement a flexible access-control system.
+
+The administrator should be able to control access independently for each page, subject, resource, document, or section.
+
+Provide the following access options:
+
+1. Public: Anyone can view.
+2. Login required: Only authenticated students can access.
+3. Admin only: Only the administrator can access.
+4. Optional restricted access by student group or course, if supported.
+
+The admin should be able to control these settings individually.
+
+Examples:
+
+- The homepage should remain public.
+- The academic biography should remain public.
+- The blog should remain public.
+- Some subject pages may remain public.
+- Some subject pages may require student login.
+- Some lecture notes may require student login.
+- Some lecture notes may be publicly downloadable.
+- Some documents may be restricted to specific student groups.
+
+Implement a clear access-control interface in the admin dashboard.
+
+The admin should be able to change the access level of any page or document without modifying code.
+
+### Important security requirement
+
+Do not implement authentication merely by hiding buttons or displaying login screens on the frontend.
+
+Restricted documents must not be publicly accessible through direct storage URLs.
+
+Implement appropriate Firebase Authentication and Firebase Security Rules for:
+
+- Student authentication.
+- Admin authentication.
+- Restricted pages.
+- Restricted documents.
+- Database access.
+- Storage access.
+
+Protected document downloads should be authorized server-side or through secure storage rules and appropriately scoped access mechanisms.
+
+Do not place private documents in the public GitHub repository.
+
+## 6. Admin Dashboard
+
+Create a dedicated, professional, secure admin dashboard.
+
+The admin dashboard should have a separate layout from the public website.
+
+Use a modern sidebar navigation system.
+
+The dashboard should contain the following sections:
+
+### Dashboard Overview
+
+Display:
+
+- Total blog posts.
+- Published posts.
+- Draft posts.
+- Total subjects.
+- Total documents.
+- Total students.
+- Pending student approvals.
+- Recent uploads.
+- Recent blog posts.
+- Recent registrations.
+- Quick actions.
+
+### Blog Management
+
+Create a complete blog management system.
+
+Features:
+
+- Create new posts.
+- Edit existing posts.
+- Delete posts.
+- Duplicate posts.
+- Publish posts.
+- Unpublish posts.
+- Save drafts.
+- Manage categories.
+- Manage tags.
+- Upload featured images.
+- Upload images within articles.
+- Manage article URLs.
+- SEO settings.
+- Social sharing metadata.
+- Search posts.
+- Filter posts.
+- Preview posts.
+
+### Subject Management
+
+Allow the admin to:
+
+- Create new subjects.
+- Edit subjects.
+- Delete subjects.
+- Duplicate subjects.
+- Create subject categories.
+- Add course information.
+- Add semester.
+- Add academic year.
+- Add syllabus.
+- Add subject descriptions.
+- Create units.
+- Create topics.
+- Reorder units.
+- Reorder topics.
+- Manage visibility.
+- Manage access permissions.
+- Add subject images or icons.
+
+### Document Management
+
+Allow the admin to:
+
+- Upload documents.
+- Upload multiple files.
+- Replace documents.
+- Edit document information.
+- Delete documents.
+- Search documents.
+- Filter documents.
+- Assign documents to subjects.
+- Assign documents to units.
+- Manage tags.
+- Manage document visibility.
+- Manage access permissions.
+- Manage download permissions.
+- View storage usage.
+
+### Page Management
+
+Implement a page management system.
+
+The admin should be able to:
+
+- Create new website pages.
+- Edit existing pages.
+- Delete pages.
+- Duplicate pages.
+- Publish pages.
+- Unpublish pages.
+- Save drafts.
+- Change page titles.
+- Change page URLs.
+- Add content.
+- Add images.
+- Add sections.
+- Add buttons.
+- Add links.
+- Add tables.
+- Add embedded videos.
+- Add downloadable documents.
+- Add custom layouts.
+- Change page templates.
+- Manage SEO settings.
+- Set access permissions.
+- Reorder pages in navigation.
+- Hide pages from navigation.
+- Create nested pages.
+- Preview pages before publishing.
+
+Create a visual page editor or structured block-based editor.
+
+Allow page content to be managed without writing HTML or React code.
+
+### Website Settings
+
+Create a settings panel that allows customization of:
+
+- Website name.
+- Website logo.
+- Favicon.
+- Website tagline.
+- Website description.
+- Homepage title.
+- Homepage content.
+- Footer text.
+- Footer links.
+- Contact information.
+- Social media links.
+- Navigation menus.
+- Theme.
+- Colors.
+- Fonts.
+- Layout.
+- Button styles.
+- Card styles.
+- Border radius.
+- Header.
+- Footer.
+- Dark mode.
+- Custom CSS, if supported and safely implemented.
+
+### Student Management
+
+Create a student management system.
+
+The admin should be able to:
+
+- View registered students.
+- Search students.
+- Filter students.
+- Approve student registrations.
+- Reject registration requests.
+- Disable accounts.
+- Enable accounts.
+- Delete accounts.
+- View student profiles.
+- Assign student groups.
+- Assign access permissions.
+- Manage student course information.
+- Export student lists where appropriate.
+
+Do not expose student personal information publicly.
+
+### Media Management
+
+Create a media library for:
+
+- Images.
+- Profile photographs.
+- Blog images.
+- Website banners.
+- Logos.
+- Thumbnails.
+- Other media.
+
+Allow the admin to:
+
+- Upload images.
+- Upload multiple images.
+- Preview images.
+- Search media.
+- Delete media.
+- Replace media.
+- Organize media.
+- Add descriptions.
+- Manage image alt text.
+
+### Access Control Management
+
+Create a dedicated section to manage:
+
+- Page access.
+- Subject access.
+- Document access.
+- Student groups.
+- Admin permissions.
+- Registration settings.
+
+All access controls should be easy to understand and manage.
+
+## 7. Admin Authentication and Security
+
+Implement a secure admin authentication system.
+
+Requirements:
+
+- Dedicated admin login page.
+- Secure authentication.
+- No hardcoded admin passwords.
+- No default publicly known administrator credentials.
+- Admin account creation through a secure initial setup procedure.
+- Role-based permissions.
+- Protected admin routes.
+- Secure logout.
+- Password recovery.
+- Authentication session management.
+- Firebase Security Rules.
+- Appropriate protection against unauthorized data access.
+
+Create at least two roles:
+
+1. Administrator.
+2. Student.
+
+If practical, support additional roles such as Editor or Teaching Assistant.
+
+Administrators should have complete control over the website.
+
+Students should only have access to the resources and pages authorized for them.
+
+Do not allow students to modify website content, uploaded documents, student permissions, or administrative settings.
+
+Use secure role management. Do not rely on editable client-side user profile fields to determine administrative privileges.
+
+## 8. Built-in SEO Tools
+
+Implement a comprehensive SEO management system.
+
+For every page and blog post, allow the administrator to manage:
+
+- SEO title.
+- Meta description.
+- SEO keywords where relevant.
+- Canonical URL.
+- URL slug.
+- Open Graph title.
+- Open Graph description.
+- Open Graph image.
+- Twitter/X card metadata.
+- Search engine indexing preferences.
+- Sitemap inclusion.
+
+Implement:
+
+- SEO-friendly URLs.
+- XML sitemap generation or an appropriate sitemap workflow.
+- Robots.txt.
+- Structured data where appropriate.
+- Article structured data.
+- Person structured data.
+- Breadcrumb structured data.
+- Website structured data.
+- Image alt text.
+- Mobile-friendly SEO.
+- Appropriate page titles.
+
+Provide a simple SEO score or checklist in the admin editor.
+
+Avoid promising automatic search engine ranking.
+
+## 9. Social Media Integration
+
+Add social media integration.
+
+Allow the administrator to configure:
+
+- LinkedIn.
+- Facebook.
+- X.
+- Instagram.
+- YouTube.
+- GitHub.
+- Google Scholar.
+- ORCID.
+- ResearchGate.
+- Other platforms.
+
+Implement:
+
+- Social media profile links.
+- Social sharing buttons for blog posts.
+- Social sharing buttons for selected educational articles.
+- Open Graph metadata.
+- Shareable URLs.
+- Social icons in the footer.
+- Social links on the biography page.
+
+All social media links must be editable from the admin dashboard.
+
+## 10. Contact Page
+
+Create a professional Contact page.
+
+Include:
+
+- Contact form.
+- Name.
+- Email.
+- Subject.
+- Message.
+- Optional attachment where appropriate.
+- Submit button.
+- Success message.
+- Validation.
+- Error handling.
+- Spam protection.
+
+Allow the admin to configure the contact information displayed on the page.
+
+Do not expose private contact information unless the admin explicitly chooses to display it.
+
+## 11. Newsletter Subscription
+
+Create a newsletter subscription system.
+
+Include:
+
+- Email subscription form.
+- Name field optionally.
+- Subscription confirmation.
+- Unsubscribe mechanism.
+- Validation.
+- Spam protection.
+- Subscriber management in the admin dashboard.
+- Export subscribers where appropriate.
+- Newsletter integration capability with an external email service.
+
+The newsletter system should not pretend to send emails unless a real email service has been connected and configured.
+
+## 12. Customization System
+
+Provide a comprehensive customization panel.
+
+Allow the administrator to customize:
+
+### Colors
+
+- Primary color.
+- Secondary color.
+- Accent color.
+- Background color.
+- Text color.
+- Card color.
+- Header color.
+- Footer color.
+- Button color.
+- Button hover color.
+
+### Fonts
+
+- Heading font.
+- Body font.
+- Blog font.
+- Button font.
+
+### Layout
+
+- Website width.
+- Header layout.
+- Sidebar layout.
+- Footer layout.
+- Homepage layout.
+- Blog layout.
+- Card layout.
+- Spacing.
+- Border radius.
+- Shadows.
+
+### Themes
+
+Provide multiple ready-made themes:
+
+- Academic Blue.
+- Minimal White.
+- Modern Slate.
+- Dark Academic.
+- Teal Professional.
+
+The admin should be able to switch themes.
+
+Provide a live preview of theme changes where possible.
+
+Allow the admin to save customization settings.
+
+Do not require source code modification for ordinary customization.
+
+## 13. Search and Filtering
+
+Implement a global search system.
+
+Search across:
+
+- Blog posts.
+- Subjects.
+- Pages.
+- Public documents.
+- Authorized documents.
+- Topics.
+- Tags.
+
+Search results should respect access permissions.
+
+Students should not be able to discover or access restricted documents or restricted content through search results.
+
+Include filters such as:
+
+- Subject.
+- Semester.
+- Unit.
+- Academic year.
+- Document type.
+- Blog category.
+- Publication date.
+- Tags.
+
+## 14. Announcements
+
+Create an announcement management system.
+
+The admin should be able to:
+
+- Create announcements.
+- Edit announcements.
+- Delete announcements.
+- Publish announcements.
+- Set announcement dates.
+- Add announcement links.
+- Add attachments.
+- Assign announcements to subjects.
+- Restrict announcements to students.
+- Display announcements on the homepage or student dashboard.
+
+## 15. Responsive Design
+
+The website must work properly on:
+
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Smartphones.
+
+Ensure:
+
+- Responsive navigation.
+- Mobile menu.
+- Mobile-friendly admin dashboard.
+- Responsive blog layouts.
+- Responsive document cards.
+- Responsive tables.
+- Responsive forms.
+- Responsive images.
+- Proper font sizes.
+- Touch-friendly buttons.
+- Mobile document access.
+- Mobile file download compatibility.
+
+Test the layout across different screen widths.
+
+Do not allow horizontal overflow.
+
+## 16. Pre-populated Placeholder Content
+
+Populate the website with realistic placeholder content so the website does not look empty when initially launched.
+
+Include:
+
+### Homepage
+
+- Sample welcome message.
+- Professional introduction.
+- Sample academic highlights.
+- Featured subjects.
+- Sample blog posts.
+- Sample announcements.
+
+### Biography
+
+- Placeholder academic biography.
+- Placeholder qualifications.
+- Placeholder research interests.
+- Placeholder academic experience.
+- Placeholder professional memberships.
+- Placeholder CV download link.
+
+Clearly indicate that the information is placeholder content and must be replaced with actual information.
+
+### Subjects
+
+Create sample subjects:
+
+- Control Systems.
+- Mobile Communication and Networks.
+- Internet of Things.
+- Wireless Communication.
+- Electronics and Communication Engineering.
+
+Each subject should contain sample units and sample resources.
+
+### Blog
+
+Create at least six sample educational blog posts:
+
+1. Introduction to Control Systems.
+2. Fundamentals of Mobile Communication Networks.
+3. Introduction to Internet of Things.
+4. Understanding Feedback Systems.
+5. Introduction to Wireless Communication.
+6. IoT Applications in Engineering.
+
+Include realistic titles, descriptions, categories, tags, featured images or image placeholders, and sample article content.
+
+Clearly label sample blog posts as demonstration content.
+
+### Documents
+
+Create sample document entries.
+
+Do not pretend that actual lecture notes have been uploaded.
+
+Use clearly labeled placeholder documents or sample document cards that can be replaced with real uploaded documents.
+
+Do not create fake download links that appear to provide real files.
+
+## 17. GitHub Hosting and Deployment
+
+The complete source code should be hosted in a GitHub repository.
+
+Provide a clear GitHub-compatible project structure.
+
+Implement an appropriate deployment workflow.
+
+The website should be deployable using GitHub Pages where suitable.
+
+Include:
+
+- README.md.
+- Installation instructions.
+- Development instructions.
+- Build instructions.
+- Deployment instructions.
+- GitHub repository setup instructions.
+- GitHub Actions deployment workflow where appropriate.
+- Environment configuration instructions.
+- Firebase configuration instructions.
+- Firebase Authentication setup.
+- Firestore setup.
+- Firebase Storage setup.
+- Firebase Security Rules.
+- Admin account setup.
+- Student registration setup.
+- Troubleshooting instructions.
+
+If GitHub Pages is used, configure the application for the repository-based URL path where required.
+
+Ensure the React application handles routes correctly on GitHub Pages.
+
+Avoid broken routes after page refresh.
+
+Provide an appropriate routing and deployment strategy.
+
+Never commit secrets, private keys, service account files, or sensitive credentials to GitHub.
+
+## 18. Backend and Data Structure
+
+Design a scalable database structure.
+
+Suggested collections:
+
+- users.
+- studentProfiles.
+- subjects.
+- subjectUnits.
+- topics.
+- documents.
+- blogPosts.
+- blogCategories.
+- blogTags.
+- pages.
+- announcements.
+- websiteSettings.
+- mediaLibrary.
+- newsletterSubscribers.
+- contactMessages.
+- studentGroups.
+- accessPolicies.
+
+Use a scalable and maintainable data structure.
+
+Documents should store metadata in Firestore and file content in Firebase Storage.
+
+The database should support:
+
+- CRUD operations.
+- Search and filtering.
+- Access control.
+- Future expansion.
+- Subject-wise organization.
+- Page-wise permissions.
+- Student-group-based permissions where supported.
+
+## 19. Admin User Experience
+
+The admin dashboard should be simple enough to use without programming knowledge.
+
+Create intuitive interfaces with:
+
+- Clear buttons.
+- Forms.
+- Dropdowns.
+- Toggle switches.
+- Drag-and-drop file upload.
+- Rich text editor.
+- Search.
+- Filters.
+- Confirmation dialogs.
+- Success messages.
+- Error messages.
+- Loading indicators.
+- Autosave where appropriate.
+- Responsive sidebar.
+- Breadcrumb navigation.
+
+Use a consistent interface throughout the dashboard.
+
+The administrator should not need to edit React, HTML, CSS, or JavaScript to manage ordinary website content.
+
+## 20. Accessibility and Performance
+
+Implement:
+
+- Semantic HTML.
+- Keyboard navigation.
+- Accessible forms.
+- Proper labels.
+- Alt text for images.
+- Sufficient contrast.
+- Responsive typography.
+- Lazy loading.
+- Optimized images.
+- Efficient rendering.
+- Appropriate loading states.
+- Error boundaries.
+- Caching where appropriate.
+- SEO-friendly content structure.
+
+## 21. Implementation Requirements
+
+Do not merely create a visual mockup.
+
+Build the actual functioning application.
+
+Prioritize implementation in the following order:
+
+Phase 1:
+- Public website.
+- Homepage.
+- Academic biography.
+- Blog.
+- Subject pages.
+- Responsive navigation.
+
+Phase 2:
+- Admin login.
+- Admin dashboard.
+- Page management.
+- Subject management.
+- Blog management.
+- Theme customization.
+
+Phase 3:
+- Student registration and authentication.
+- Student dashboard.
+- Protected pages.
+- Document upload.
+- Document download.
+- Secure document storage.
+- Access-control system.
+
+Phase 4:
+- SEO.
+- Social media.
+- Contact form.
+- Newsletter.
+- Announcements.
+- Search.
+- Media library.
+
+Phase 5:
+- GitHub deployment.
+- Firebase configuration.
+- Security rules.
+- Documentation.
+- Testing.
+
+If the platform can implement all phases in a single build, implement them together.
+
+If the platform has implementation limitations, do not silently omit features. Clearly identify what has been implemented, what requires external configuration, and what remains incomplete.
+
+## 22. Final Deliverables
+
+Deliver a complete, functional, modern academic website named "Dr. Prabir Ghosh".
+
+The final application must include:
+
+- Public academic website.
+- Homepage.
+- Academic biography page.
+- Blog.
+- Subject pages.
+- Teaching resources.
+- Lecture notes repository.
+- Student login.
+- Student dashboard.
+- Admin login.
+- Admin dashboard.
+- Blog management.
+- Page management.
+- Subject management.
+- Document upload and download.
+- Secure access control.
+- Student management.
+- Media library.
+- Theme customization.
+- SEO tools.
+- Social media integration.
+- Contact form.
+- Newsletter.
+- Announcements.
+- Search.
+- Responsive design.
+- GitHub deployment compatibility.
+- Firebase backend integration.
+- Database configuration.
+- Storage configuration.
+- Security rules.
+- Documentation.
+
+The website should look polished, professional, modern, and ready for an academic faculty member to use.
+
+The final goal is to create a long-term personal academic website where I can publish educational articles, upload daily lecture notes, manage student access, maintain my academic biography, add new subjects in the future, and manage the entire website through an easy-to-use administrator dashboard without manually modifying the source code.
+
+Start by building the complete application with a polished user interface, functional navigation, realistic placeholder content, and a scalable architecture. Do not stop at creating the homepage or a static frontend mockup.

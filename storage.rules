@@ -1,0 +1,36 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isRootAdmin() {
+      return isSignedIn() && request.auth.token.email == 'g.prabironly@gmail.com';
+    }
+
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isRootAdmin();
+    }
+
+    match /documents/public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isRootAdmin();
+    }
+
+    match /documents/protected/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isRootAdmin();
+    }
+
+    match /media/{allPaths=**} {
+      allow read: if true;
+      allow write: if isRootAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if isRootAdmin();
+    }
+  }
+}
