@@ -81,8 +81,8 @@ The app uses `HashRouter` (`react-router-dom`), includes `public/404.html` redir
 
 ### Setup Steps
 1. Push this repository to GitHub (`main` branch).
-2. In your GitHub repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
-3. If deploying to a project subpath (`https://<username>.github.io/<repo-name>/`), the included `.github/workflows/deploy.yml` automatically injects `VITE_BASE_PATH="/<repo-name>/"` during `npm run build`.
+2. In your GitHub repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions** (do **not** choose "Deploy from a branch" on `main / (root)`, because serving raw unbuilt `/src/main.tsx` results in a blank white page).
+3. Production builds default to relative `./` asset paths (`vite.config.ts`), so both the included `.github/workflows/deploy.yml` workflow and `gh-pages` deployments of `dist/` work seamlessly on project subpaths (`https://<username>.github.io/<repo-name>/`) and root domains.
 4. Add your GitHub Pages domain (`<username>.github.io`) to **Firebase Console → Authentication → Settings → Authorized domains** so Google Sign-In popups work on the live GitHub Pages URL.
 
 ---

@@ -15,7 +15,10 @@ export function isSafeUrl(url?: string): boolean {
 export function resolveAssetUrl(url?: string): string {
   if (!url) return '';
   if (url.startsWith('/src/assets/')) {
-    const base = import.meta.env.BASE_URL || '/';
+    const base = import.meta.env.BASE_URL || './';
+    if (base === './' || base === '.') {
+      return `.${url}`;
+    }
     return `${base.replace(/\/$/, '')}${url}`;
   }
   return url;

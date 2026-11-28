@@ -6,9 +6,19 @@
     <title>Dr. Prabir Ghosh – Redirecting</title>
     <script>
       (function () {
-        var base = window.location.pathname;
-        if (!window.location.hash && base !== '/') {
-          window.location.replace(window.location.origin + '/#' + base);
+        var path = window.location.pathname;
+        var host = window.location.hostname;
+        var segments = path.split('/').filter(Boolean);
+        if (host.endsWith('github.io') && segments.length >= 1) {
+          var repoBase = '/' + segments[0] + '/';
+          var subRoute = segments.length > 1 ? '/' + segments.slice(1).join('/') : '/';
+          window.location.replace(
+            window.location.origin + repoBase + '#' + subRoute + window.location.search
+          );
+        } else if (!window.location.hash && path !== '/') {
+          window.location.replace(
+            window.location.origin + '/#' + path + window.location.search
+          );
         }
       })();
     </script>
