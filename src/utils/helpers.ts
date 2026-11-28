@@ -15,6 +15,9 @@ export function isSafeUrl(url?: string): boolean {
 export function isSafeDownloadUrl(url?: string): boolean {
   if (!url) return false;
   const trimmed = url.trim();
+  if (/^(blob|doc):[a-zA-Z0-9_-]+$/.test(trimmed)) {
+    return true;
+  }
   if (/^data:application\/pdf(?:;[a-z0-9=._-]+)*;base64,[a-z0-9+/=\s]+$/i.test(trimmed)) {
     return true;
   }

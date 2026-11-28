@@ -1,21 +1,75 @@
 import React, { useState } from 'react';
 import { Download, FileText, Info, Mail, MapPin, Clock, X } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
+import { db } from '../lib/firebase';
 import { SocialLinksBar } from '../components/SocialLinksBar';
 import { isSafeDownloadUrl, resolveAssetUrl, triggerFileDownload } from '../utils/helpers';
 
 export const BiographyPage: React.FC = () => {
-  const { settings } = useApp();
+  const { settings, documents } = useApp();
   const bio = settings.biography;
   const contact = settings.contactInfo;
   const maxWidth = settings.layout?.maxWidth || '1240px';
   const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [downloadingCv, setDownloadingCv] = useState(false);
+  const [cvError, setCvError] = useState<string | null>(null);
 
   const visibleSections = [...(bio?.sections || [])]
     .filter((s) => s.visible)
     .sort((a, b) => a.order - b.order);
 
   const hasRealCv = Boolean(bio?.cvUrl && !bio.cvIsPlaceholder && isSafeDownloadUrl(bio.cvUrl));
+
+  const handleDownloadCv = async () => {
+    if (!bio?.cvUrl) return;
+    setCvError(null);
+    const raw = bio.cvUrl.trim();
+    const fileName = bio.cvFileName || 'Curriculum_Vitae.pdf';
+
+    if (raw.startsWith('blob:')) {
+      const blobId = raw.slice(5);
+      setDownloadingCv(true);
+      try {
+        const snap = await getDoc(doc(db, 'documentBlobs', blobId));
+        if (snap.exists() && snap.data().dataUrl) {
+          triggerFileDownload(String(snap.data().dataUrl), fileName);
+        } else {
+          setCvError('CV PDF payload could not be found. Please re-upload from Admin Dashboard.');
+        }
+      } catch {
+        setCvError('Unable to fetch CV PDF from database.');
+      } finally {
+        setDownloadingCv(false);
+      }
+      return;
+    }
+
+    if (raw.startsWith('doc:')) {
+      const docId = raw.slice(4);
+      const linked = documents.find((d) => d.id === docId);
+      if (linked?.downloadUrl && isSafeDownloadUrl(linked.downloadUrl)) {
+        triggerFileDownload(resolveAssetUrl(linked.downloadUrl), linked.fileName || fileName);
+        return;
+      }
+      setDownloadingCv(true);
+      try {
+        const snap = await getDoc(doc(db, 'documentBlobs', docId));
+        if (snap.exists() && snap.data().dataUrl) {
+          triggerFileDownload(String(snap.data().dataUrl), linked?.fileName || fileName);
+        } else {
+          setCvError('Linked repository document file was not found.');
+        }
+      } catch {
+        setCvError('Unable to fetch linked CV document.');
+      } finally {
+        setDownloadingCv(false);
+      }
+      return;
+    }
+
+    triggerFileDownload(resolveAssetUrl(raw), fileName);
+  };
 
   return (
     <div className="mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10" style={{ maxWidth }}>
@@ -71,16 +125,12 @@ export const BiographyPage: React.FC = () => {
               {hasRealCv && bio?.cvUrl ? (
                 <button
                   type="button"
-                  onClick={() =>
-                    triggerFileDownload(
-                      resolveAssetUrl(bio.cvUrl),
-                      bio.cvFileName || 'Curriculum_Vitae.pdf'
-                    )
-                  }
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-[var(--radius-button)] bg-[var(--color-primary)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
+                  disabled={downloadingCv}
+                  onClick={() => void handleDownloadCv()}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-[var(--radius-button)] bg-[var(--color-primary)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  Download CV (PDF)
+                  {downloadingCv ? 'Preparing CV...' : 'Download CV (PDF)'}
                 </button>
               ) : (
                 <button
@@ -92,6 +142,7 @@ export const BiographyPage: React.FC = () => {
                   Curriculum Vitae (Placeholder)
                 </button>
               )}
+              {cvError && <span className="text-xs text-red-600">{cvError}</span>}
             </div>
 
             <div className="pt-2">

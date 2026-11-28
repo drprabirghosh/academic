@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, Download, Eye, Plus, Save, Trash2, Upload, X } from 'lucide-react';
-import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { useApp } from '../../context/AppContext';
 import { db, handleFirestoreError, OperationType, storage } from '../../lib/firebase';
@@ -153,20 +153,47 @@ export const AdminPageAndBioManager: React.FC = () => {
       const storageRef = ref(storage, `public/cv/${Date.now()}_${safeName}`);
       await Promise.race([
         uploadBytes(storageRef, file),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Storage upload timed out')), 10000)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Storage upload timed out')), 8000)),
       ]);
       nextUrl = await getDownloadURL(storageRef);
     } catch {
-      if (file.size <= 620 * 1024) {
-        nextUrl = await new Promise<string>((resolve, reject) => {
+      if (file.size <= 680 * 1024) {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result));
           reader.onerror = () => reject(new Error('Failed to read PDF file.'));
           reader.readAsDataURL(file);
         });
+        if (dataUrl.length > 945000) {
+          setBioErrorMsg(
+            `Upload failed: "${file.name}" base64 size exceeds the 945 KB Firestore inline limit. Deploy storage.rules, compress the PDF under 680 KB, or paste a direct PDF link below.`
+          );
+          setCvUploading(false);
+          return;
+        }
+        const blobId = makeId('cv_pdf');
+        try {
+          await setDoc(doc(db, 'documentBlobs', blobId), {
+            id: blobId,
+            documentId: blobId,
+            visibility: 'public',
+            allowedGroupIds: [],
+            mimeType: file.type || 'application/pdf',
+            fileName: file.name,
+            dataUrl,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          nextUrl = `blob:${blobId}`;
+        } catch (blobErr: unknown) {
+          const msg = blobErr instanceof Error ? blobErr.message : 'Unable to save CV file to Firestore.';
+          setBioErrorMsg(`Failed to save CV PDF to Firestore: ${msg}`);
+          setCvUploading(false);
+          return;
+        }
       } else {
         setBioErrorMsg(
-          `Upload failed: "${file.name}" is larger than 620 KB and Firebase Storage rules (storage.rules) are not yet deployed. Either deploy storage.rules, compress the PDF under 620 KB, or paste a direct PDF link below.`
+          `Upload failed: "${file.name}" is ${(file.size / 1024).toFixed(0)} KB (over the 680 KB inline limit) and Firebase Storage rules (storage.rules) are not deployed yet. Either compress the PDF under 680 KB, deploy storage.rules, or paste a direct PDF URL (such as Google Drive or ./cv.pdf) below.`
         );
         setCvUploading(false);
         return;
@@ -184,12 +211,45 @@ export const AdminPageAndBioManager: React.FC = () => {
         cvIsPlaceholder: false,
         sections: bioSections,
       });
-      setBioSavedMsg(`CV "${file.name}" uploaded and published! The Download CV button is now active on the Biography page.`);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'websiteSettings/global');
+      setBioSavedMsg(`CV "${file.name}" uploaded and published! The Download CV (PDF) button is now active on the Biography page.`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown Firestore error';
+      setBioErrorMsg(`Could not publish CV settings to Firestore: ${msg}`);
     } finally {
       setCvUploading(false);
     }
+  };
+
+  const handleTestCvDownload = async () => {
+    if (!cvUrl) return;
+    setBioErrorMsg(null);
+    const trimmed = cvUrl.trim();
+    const name = cvFileName || 'Curriculum_Vitae.pdf';
+    if (trimmed.startsWith('blob:')) {
+      const snap = await getDoc(doc(db, 'documentBlobs', trimmed.slice(5)));
+      if (snap.exists() && snap.data().dataUrl) {
+        triggerFileDownload(String(snap.data().dataUrl), name);
+      } else {
+        setBioErrorMsg('CV payload not found in Firestore.');
+      }
+      return;
+    }
+    if (trimmed.startsWith('doc:')) {
+      const docId = trimmed.slice(4);
+      const linked = documents.find((d) => d.id === docId);
+      if (linked?.downloadUrl && isSafeDownloadUrl(linked.downloadUrl)) {
+        triggerFileDownload(linked.downloadUrl, linked.fileName || name);
+        return;
+      }
+      const snap = await getDoc(doc(db, 'documentBlobs', docId));
+      if (snap.exists() && snap.data().dataUrl) {
+        triggerFileDownload(String(snap.data().dataUrl), linked?.fileName || name);
+      } else {
+        setBioErrorMsg('Linked repository document file not found.');
+      }
+      return;
+    }
+    triggerFileDownload(trimmed, name);
   };
 
   const handleSaveBio = async () => {
@@ -209,8 +269,9 @@ export const AdminPageAndBioManager: React.FC = () => {
         setCvIsPlaceholder(false);
       }
       setBioSavedMsg('Biography & CV saved to Firestore.');
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'websiteSettings/global');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to save biography settings.';
+      setBioErrorMsg(`Failed to save Biography & CV: ${msg}`);
     } finally {
       setSaving(false);
     }
@@ -645,7 +706,7 @@ export const AdminPageAndBioManager: React.FC = () => {
                 {cvUrl && !cvIsPlaceholder && isSafeDownloadUrl(cvUrl) && (
                   <button
                     type="button"
-                    onClick={() => triggerFileDownload(cvUrl, cvFileName || 'Curriculum_Vitae.pdf')}
+                    onClick={() => void handleTestCvDownload()}
                     className="inline-flex items-center gap-1 text-[var(--color-accent)] hover:underline font-medium"
                   >
                     <Download className="w-3.5 h-3.5" /> Test Download
@@ -654,22 +715,52 @@ export const AdminPageAndBioManager: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <label className="block mb-1 font-medium text-slate-600 dark:text-slate-300">
-                  Or Direct CV PDF URL (Google Drive, Institutional Link, etc.)
+                  Or Direct CV PDF URL
                 </label>
                 <input
                   type="text"
-                  value={cvUrl.startsWith('data:') ? '' : cvUrl}
+                  value={cvUrl.startsWith('data:') || cvUrl.startsWith('blob:') || cvUrl.startsWith('doc:') ? '' : cvUrl}
                   onChange={(e) => {
                     const val = e.target.value;
                     setCvUrl(val);
                     setCvIsPlaceholder(!val.trim());
                   }}
-                  placeholder={cvUrl.startsWith('data:') ? 'Inline PDF uploaded and stored in Firestore' : 'https://.../Prabir_Ghosh_CV.pdf'}
+                  placeholder={
+                    cvUrl.startsWith('data:') || cvUrl.startsWith('blob:') || cvUrl.startsWith('doc:')
+                      ? 'Uploaded / Linked CV Active'
+                      : 'https://... or ./cv.pdf'
+                  }
                   className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-canvas)]"
                 />
+              </div>
+              <div>
+                <label className="block mb-1 font-medium text-slate-600 dark:text-slate-300">
+                  Or Pick from Document Repository
+                </label>
+                <select
+                  value={cvUrl.startsWith('doc:') ? cvUrl : ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    const chosen = documents.find((d) => `doc:${d.id}` === val);
+                    setCvUrl(val);
+                    setCvFileName(chosen?.fileName || 'Curriculum_Vitae.pdf');
+                    setCvIsPlaceholder(false);
+                  }}
+                  className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-canvas)]"
+                >
+                  <option value="">Select uploaded repository file...</option>
+                  {documents
+                    .filter((d) => !d.isSamplePlaceholder)
+                    .map((d) => (
+                      <option key={d.id} value={`doc:${d.id}`}>
+                        {d.title} ({d.fileName})
+                      </option>
+                    ))}
+                </select>
               </div>
               <div>
                 <label className="block mb-1 font-medium text-slate-600 dark:text-slate-300">
