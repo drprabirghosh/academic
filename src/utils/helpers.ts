@@ -12,6 +12,50 @@ export function isSafeUrl(url?: string): boolean {
   }
 }
 
+export function isSafeDownloadUrl(url?: string): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (/^data:application\/pdf(?:;[a-z0-9=._-]+)*;base64,[a-z0-9+/=\s]+$/i.test(trimmed)) {
+    return true;
+  }
+  return isSafeUrl(trimmed);
+}
+
+export function triggerFileDownload(url: string, fileName: string): void {
+  const trimmed = url.trim();
+  if (trimmed.startsWith('data:')) {
+    const commaIdx = trimmed.indexOf(',');
+    if (commaIdx !== -1) {
+      const meta = trimmed.slice(5, commaIdx);
+      const mime = meta.split(';')[0] || 'application/pdf';
+      const b64 = trimmed.slice(commaIdx + 1).replace(/\s+/g, '');
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: mime });
+      const objUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      return;
+    }
+  }
+  const anchor = document.createElement('a');
+  anchor.href = trimmed;
+  anchor.download = fileName;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+}
+
 export function resolveAssetUrl(url?: string): string {
   if (!url) return '';
   if (url.startsWith('/src/assets/')) {

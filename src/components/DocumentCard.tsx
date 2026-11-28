@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { DocumentItem } from '../types';
 import { useApp } from '../context/AppContext';
-import { formatBytes, isSafeUrl } from '../utils/helpers';
+import { formatBytes, isSafeDownloadUrl, triggerFileDownload } from '../utils/helpers';
 
 interface DocumentCardProps {
   documentItem: DocumentItem;
@@ -22,7 +22,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({ documentItem }) => {
 
   const fetchAuthorizedFileUrl = async (): Promise<string | null> => {
     if (documentItem.isSamplePlaceholder) return null;
-    if (resolvedUrl && isSafeUrl(resolvedUrl)) return resolvedUrl;
+    if (resolvedUrl && isSafeDownloadUrl(resolvedUrl)) return resolvedUrl;
     if (documentItem.hasInlineBlob) {
       setLoadingFile(true);
       setErrorMsg(null);
@@ -57,13 +57,10 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({ documentItem }) => {
     recordDocAccess(documentItem.id);
     const url = await fetchAuthorizedFileUrl();
     if (!url) return;
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = documentItem.fileName || `${documentItem.title}.${documentItem.fileExt || 'pdf'}`;
-    anchor.rel = 'noopener noreferrer';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
+    triggerFileDownload(
+      url,
+      documentItem.fileName || `${documentItem.title}.${documentItem.fileExt || 'pdf'}`
+    );
   };
 
   const isPdf =

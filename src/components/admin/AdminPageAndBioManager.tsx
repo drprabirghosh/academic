@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, Copy, Eye, Plus, Save, Trash2, Upload, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, Copy, Download, Eye, Plus, Save, Trash2, Upload, X } from 'lucide-react';
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { useApp } from '../../context/AppContext';
 import { db, handleFirestoreError, OperationType, storage } from '../../lib/firebase';
 import { AccessVisibility, BiographySection, CmsPage, PageBlock } from '../../types';
-import { makeId, slugify } from '../../utils/helpers';
+import { isSafeDownloadUrl, makeId, slugify, triggerFileDownload } from '../../utils/helpers';
 
 export const AdminPageAndBioManager: React.FC = () => {
   const { pages, settings, documents, refreshPublicData } = useApp();
@@ -28,7 +28,18 @@ export const AdminPageAndBioManager: React.FC = () => {
   const [cvIsPlaceholder, setCvIsPlaceholder] = useState(
     settings.biography?.cvIsPlaceholder ?? true
   );
+  const [cvUploading, setCvUploading] = useState(false);
   const [bioSavedMsg, setBioSavedMsg] = useState<string | null>(null);
+  const [bioErrorMsg, setBioErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!settings.biography) return;
+    setBioSections(settings.biography.sections || []);
+    setShowPlaceholderNotice(settings.biography.isPlaceholderNoticeVisible ?? true);
+    setCvUrl(settings.biography.cvUrl || '');
+    setCvFileName(settings.biography.cvFileName || '');
+    setCvIsPlaceholder(settings.biography.cvIsPlaceholder ?? true);
+  }, [settings.biography]);
 
   const startNewPage = () => {
     setEditingPage({
@@ -112,46 +123,91 @@ export const AdminPageAndBioManager: React.FC = () => {
   };
 
   // Biography handlers
+  const persistBioSettings = async (nextBio: {
+    isPlaceholderNoticeVisible: boolean;
+    cvUrl: string;
+    cvFileName: string;
+    cvIsPlaceholder: boolean;
+    sections: BiographySection[];
+  }) => {
+    await setDoc(doc(db, 'websiteSettings', 'global'), {
+      ...settings,
+      biography: {
+        ...nextBio,
+        sections: nextBio.sections.map((s, i) => ({ ...s, order: i + 1 })),
+      },
+      updatedAt: serverTimestamp(),
+    });
+    await refreshPublicData();
+  };
+
   const handleCvUpload = async (file: File | null) => {
     if (!file) return;
+    setCvUploading(true);
+    setBioSavedMsg(null);
+    setBioErrorMsg(null);
+
+    let nextUrl = '';
     try {
-      const storageRef = ref(storage, `public/cv/${Date.now()}_${file.name}`);
-      await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(storageRef);
-      setCvUrl(url);
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storageRef = ref(storage, `public/cv/${Date.now()}_${safeName}`);
+      await Promise.race([
+        uploadBytes(storageRef, file),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Storage upload timed out')), 10000)),
+      ]);
+      nextUrl = await getDownloadURL(storageRef);
+    } catch {
+      if (file.size <= 620 * 1024) {
+        nextUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Failed to read PDF file.'));
+          reader.readAsDataURL(file);
+        });
+      } else {
+        setBioErrorMsg(
+          `Upload failed: "${file.name}" is larger than 620 KB and Firebase Storage rules (storage.rules) are not yet deployed. Either deploy storage.rules, compress the PDF under 620 KB, or paste a direct PDF link below.`
+        );
+        setCvUploading(false);
+        return;
+      }
+    }
+
+    try {
+      setCvUrl(nextUrl);
       setCvFileName(file.name);
       setCvIsPlaceholder(false);
-    } catch {
-      if (file.size <= 650 * 1024) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          setCvUrl(String(reader.result));
-          setCvFileName(file.name);
-          setCvIsPlaceholder(false);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        setBioSavedMsg('CV PDF exceeded 650 KB and Storage upload failed. Configure Firebase Storage rules or upload a smaller PDF.');
-      }
+      await persistBioSettings({
+        isPlaceholderNoticeVisible: showPlaceholderNotice,
+        cvUrl: nextUrl,
+        cvFileName: file.name,
+        cvIsPlaceholder: false,
+        sections: bioSections,
+      });
+      setBioSavedMsg(`CV "${file.name}" uploaded and published! The Download CV button is now active on the Biography page.`);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'websiteSettings/global');
+    } finally {
+      setCvUploading(false);
     }
   };
 
   const handleSaveBio = async () => {
     setSaving(true);
     setBioSavedMsg(null);
+    setBioErrorMsg(null);
+    const hasUrl = Boolean(cvUrl.trim() && isSafeDownloadUrl(cvUrl.trim()));
     try {
-      await setDoc(doc(db, 'websiteSettings', 'global'), {
-        ...settings,
-        biography: {
-          isPlaceholderNoticeVisible: showPlaceholderNotice,
-          cvUrl,
-          cvFileName,
-          cvIsPlaceholder,
-          sections: bioSections.map((s, i) => ({ ...s, order: i + 1 })),
-        },
-        updatedAt: serverTimestamp(),
+      await persistBioSettings({
+        isPlaceholderNoticeVisible: showPlaceholderNotice,
+        cvUrl: cvUrl.trim(),
+        cvFileName: cvFileName.trim() || 'Curriculum_Vitae.pdf',
+        cvIsPlaceholder: hasUrl ? false : cvIsPlaceholder,
+        sections: bioSections,
       });
-      await refreshPublicData();
+      if (hasUrl) {
+        setCvIsPlaceholder(false);
+      }
       setBioSavedMsg('Biography & CV saved to Firestore.');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'websiteSettings/global');
@@ -552,7 +608,13 @@ export const AdminPageAndBioManager: React.FC = () => {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            {bioErrorMsg && (
+              <div className="p-3 rounded text-xs bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200">
+                {bioErrorMsg}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -562,20 +624,64 @@ export const AdminPageAndBioManager: React.FC = () => {
                 Show "Placeholder Content Notice" banner on Biography page
               </label>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <label className="inline-flex items-center gap-2 px-3 py-2 rounded border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
                   <Upload className="w-3.5 h-3.5" />
-                  Upload CV PDF
+                  {cvUploading ? 'Uploading PDF...' : 'Upload CV PDF'}
                   <input
                     type="file"
                     accept="application/pdf"
-                    onChange={(e) => void handleCvUpload(e.target.files?.[0] || null)}
+                    disabled={cvUploading}
+                    onChange={(e) => {
+                      void handleCvUpload(e.target.files?.[0] || null);
+                      e.target.value = '';
+                    }}
                     className="hidden"
                   />
                 </label>
-                <span className="font-mono-tabular text-slate-500 truncate">
-                  {cvIsPlaceholder ? 'Placeholder CV active' : cvFileName || 'Uploaded CV'}
+                <span className="font-mono-tabular text-slate-500 truncate max-w-[200px]">
+                  {!cvUrl || cvIsPlaceholder ? 'Placeholder CV active' : cvFileName || 'CV Ready'}
                 </span>
+                {cvUrl && !cvIsPlaceholder && isSafeDownloadUrl(cvUrl) && (
+                  <button
+                    type="button"
+                    onClick={() => triggerFileDownload(cvUrl, cvFileName || 'Curriculum_Vitae.pdf')}
+                    className="inline-flex items-center gap-1 text-[var(--color-accent)] hover:underline font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Test Download
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block mb-1 font-medium text-slate-600 dark:text-slate-300">
+                  Or Direct CV PDF URL (Google Drive, Institutional Link, etc.)
+                </label>
+                <input
+                  type="text"
+                  value={cvUrl.startsWith('data:') ? '' : cvUrl}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCvUrl(val);
+                    setCvIsPlaceholder(!val.trim());
+                  }}
+                  placeholder={cvUrl.startsWith('data:') ? 'Inline PDF uploaded and stored in Firestore' : 'https://.../Prabir_Ghosh_CV.pdf'}
+                  className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-canvas)]"
+                />
+              </div>
+              <div>
+                <label className="block mb-1 font-medium text-slate-600 dark:text-slate-300">
+                  CV Download Filename
+                </label>
+                <input
+                  type="text"
+                  value={cvFileName}
+                  onChange={(e) => setCvFileName(e.target.value)}
+                  placeholder="Dr_Prabir_Ghosh_CV.pdf"
+                  className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-canvas)]"
+                />
               </div>
             </div>
           </div>

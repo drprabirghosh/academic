@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Download, FileText, Info, Mail, MapPin, Clock, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SocialLinksBar } from '../components/SocialLinksBar';
-import { isSafeUrl, resolveAssetUrl } from '../utils/helpers';
+import { isSafeDownloadUrl, resolveAssetUrl, triggerFileDownload } from '../utils/helpers';
 
 export const BiographyPage: React.FC = () => {
   const { settings } = useApp();
@@ -15,7 +15,7 @@ export const BiographyPage: React.FC = () => {
     .filter((s) => s.visible)
     .sort((a, b) => a.order - b.order);
 
-  const hasRealCv = Boolean(bio?.cvUrl && !bio.cvIsPlaceholder && isSafeUrl(bio.cvUrl));
+  const hasRealCv = Boolean(bio?.cvUrl && !bio.cvIsPlaceholder && isSafeDownloadUrl(bio.cvUrl));
 
   return (
     <div className="mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10" style={{ maxWidth }}>
@@ -68,17 +68,20 @@ export const BiographyPage: React.FC = () => {
             )}
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
-              {hasRealCv ? (
-                <a
-                  href={bio?.cvUrl}
-                  download={bio?.cvFileName || 'Curriculum_Vitae.pdf'}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {hasRealCv && bio?.cvUrl ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerFileDownload(
+                      resolveAssetUrl(bio.cvUrl),
+                      bio.cvFileName || 'Curriculum_Vitae.pdf'
+                    )
+                  }
                   className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-[var(--radius-button)] bg-[var(--color-primary)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   Download CV (PDF)
-                </a>
+                </button>
               ) : (
                 <button
                   type="button"
