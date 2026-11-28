@@ -851,8 +851,164 @@ export const AdminPageAndBioManager: React.FC = () => {
                   placeholder="Section narrative..."
                   className="w-full px-3 py-2 text-sm rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-canvas)]"
                 />
+
+                {/* Structured Entries (Degrees, Publications, Experience, Memberships, etc.) */}
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Structured Entries ({(sec.items || []).length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = [...bioSections];
+                        const existingItems = sec.items || [];
+                        next[idx] = {
+                          ...sec,
+                          items: [
+                            ...existingItems,
+                            {
+                              heading: '',
+                              subheading: '',
+                              period: '',
+                              detail: '',
+                            },
+                          ],
+                        };
+                        setBioSections(next);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    >
+                      <Plus className="w-3 h-3" /> Add Entry
+                    </button>
+                  </div>
+
+                  {(sec.items || []).map((item, itemIdx) => (
+                    <div
+                      key={itemIdx}
+                      className="p-3.5 rounded-md border border-slate-200 dark:border-slate-800 bg-[var(--bg-canvas)] space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-slate-400">Entry #{itemIdx + 1}</span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const items = [...(sec.items || [])];
+                              if (itemIdx === 0) return;
+                              [items[itemIdx], items[itemIdx - 1]] = [items[itemIdx - 1], items[itemIdx]];
+                              const next = [...bioSections];
+                              next[idx] = { ...sec, items };
+                              setBioSections(next);
+                            }}
+                            className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+                            aria-label="Move entry up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const items = [...(sec.items || [])];
+                              if (itemIdx >= items.length - 1) return;
+                              [items[itemIdx], items[itemIdx + 1]] = [items[itemIdx + 1], items[itemIdx]];
+                              const next = [...bioSections];
+                              next[idx] = { ...sec, items };
+                              setBioSections(next);
+                            }}
+                            className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+                            aria-label="Move entry down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const items = (sec.items || []).filter((_, j) => j !== itemIdx);
+                              const next = [...bioSections];
+                              next[idx] = { ...sec, items };
+                              setBioSections(next);
+                            }}
+                            className="p-1 text-red-600"
+                            aria-label="Delete entry"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={item.heading}
+                          onChange={(e) => {
+                            const items = [...(sec.items || [])];
+                            items[itemIdx] = { ...item, heading: e.target.value };
+                            const next = [...bioSections];
+                            next[idx] = { ...sec, items };
+                            setBioSections(next);
+                          }}
+                          placeholder="Degree / Role / Paper Title"
+                          className="sm:col-span-2 px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-surface)] font-medium"
+                        />
+                        <input
+                          type="text"
+                          value={item.period || ''}
+                          onChange={(e) => {
+                            const items = [...(sec.items || [])];
+                            items[itemIdx] = { ...item, period: e.target.value };
+                            const next = [...bioSections];
+                            next[idx] = { ...sec, items };
+                            setBioSections(next);
+                          }}
+                          placeholder="Year / Period / DOI"
+                          className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-surface)] font-mono-tabular"
+                        />
+                      </div>
+
+                      <input
+                        type="text"
+                        value={item.subheading || ''}
+                        onChange={(e) => {
+                          const items = [...(sec.items || [])];
+                          items[itemIdx] = { ...item, subheading: e.target.value };
+                          const next = [...bioSections];
+                          next[idx] = { ...sec, items };
+                          setBioSections(next);
+                        }}
+                        placeholder="University / Institution / Journal"
+                        className="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-surface)]"
+                      />
+
+                      <textarea
+                        rows={2}
+                        value={item.detail || ''}
+                        onChange={(e) => {
+                          const items = [...(sec.items || [])];
+                          items[itemIdx] = { ...item, detail: e.target.value };
+                          const next = [...bioSections];
+                          next[idx] = { ...sec, items };
+                          setBioSections(next);
+                        }}
+                        placeholder="Details / Research focus / Abstract..."
+                        className="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-[var(--bg-surface)]"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleSaveBio()}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium rounded-md bg-[var(--color-primary)] text-white dark:text-slate-950"
+              >
+                <Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save Biography & CV'}
+              </button>
+            </div>
           </div>
         </div>
       )}
