@@ -4,6 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
 import { db } from '../lib/firebase';
 import { SocialLinksBar } from '../components/SocialLinksBar';
+import { ResearchPublicationsSection } from '../components/ResearchPublicationsSection';
 import { isSafeDownloadUrl, resolveAssetUrl, triggerFileDownload } from '../utils/helpers';
 
 export const BiographyPage: React.FC = () => {
@@ -208,6 +209,9 @@ export const BiographyPage: React.FC = () => {
           </section>
         ))}
       </div>
+
+      {/* Dynamically Managed Research Publications Section */}
+      <ResearchPublicationsSection />
 
       {cvModalOpen && (
         <div

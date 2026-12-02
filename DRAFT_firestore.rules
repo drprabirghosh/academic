@@ -363,6 +363,53 @@ service cloud.firestore {
         && (!('usedByUid' in data) || (data.usedByUid is string && data.usedByUid.size() <= 128));
     }
 
+    function isValidPublication(data, pubId) {
+      return data.keys().hasAll(['id', 'category', 'title', 'authors', 'year', 'referenceText', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'category', 'title', 'authors', 'publicationName', 'bookTitle',
+          'editors', 'publisher', 'year', 'volume', 'issue', 'pages',
+          'articleNumber', 'chapterNumber', 'conferenceLocation', 'conferenceDates',
+          'onlineDate', 'doi', 'isbn', 'issn', 'patentNumber', 'applicationNumber',
+          'patentAuthority', 'filingDate', 'publicationDate', 'grantDate',
+          'patentStatus', 'referenceText', 'publisherUrl', 'notes',
+          'metadataSource', 'published', 'displayOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == pubId && isValidId(data.id)
+        && data.category in ['journals', 'conferences', 'bookChapters', 'patents']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 500
+        && data.authors is list && data.authors.size() >= 1 && data.authors.size() <= 40
+        && data.authors[0] is string && data.authors[0].size() >= 1 && data.authors[0].size() <= 160
+        && (!('publicationName' in data) || (data.publicationName is string && data.publicationName.size() <= 300))
+        && (!('bookTitle' in data) || (data.bookTitle is string && data.bookTitle.size() <= 300))
+        && (!('editors' in data) || (data.editors is list && data.editors.size() <= 20 && (data.editors.size() == 0 || (data.editors[0] is string && data.editors[0].size() <= 160))))
+        && (!('publisher' in data) || (data.publisher is string && data.publisher.size() <= 200))
+        && data.year is number && data.year >= 1900 && data.year <= 2100
+        && (!('volume' in data) || (data.volume is string && data.volume.size() <= 40))
+        && (!('issue' in data) || (data.issue is string && data.issue.size() <= 40))
+        && (!('pages' in data) || (data.pages is string && data.pages.size() <= 60))
+        && (!('articleNumber' in data) || (data.articleNumber is string && data.articleNumber.size() <= 60))
+        && (!('chapterNumber' in data) || (data.chapterNumber is string && data.chapterNumber.size() <= 40))
+        && (!('conferenceLocation' in data) || (data.conferenceLocation is string && data.conferenceLocation.size() <= 200))
+        && (!('conferenceDates' in data) || (data.conferenceDates is string && data.conferenceDates.size() <= 100))
+        && (!('onlineDate' in data) || (data.onlineDate is string && data.onlineDate.size() <= 60))
+        && (!('doi' in data) || (data.doi is string && data.doi.size() <= 200))
+        && (!('isbn' in data) || (data.isbn is string && data.isbn.size() <= 60))
+        && (!('issn' in data) || (data.issn is string && data.issn.size() <= 60))
+        && (!('patentNumber' in data) || (data.patentNumber is string && data.patentNumber.size() <= 100))
+        && (!('applicationNumber' in data) || (data.applicationNumber is string && data.applicationNumber.size() <= 100))
+        && (!('patentAuthority' in data) || (data.patentAuthority is string && data.patentAuthority.size() <= 160))
+        && (!('filingDate' in data) || (data.filingDate is string && data.filingDate.size() <= 60))
+        && (!('publicationDate' in data) || (data.publicationDate is string && data.publicationDate.size() <= 60))
+        && (!('grantDate' in data) || (data.grantDate is string && data.grantDate.size() <= 60))
+        && (!('patentStatus' in data) || data.patentStatus in ['Filed', 'Published', 'Granted', 'Other'])
+        && data.referenceText is string && data.referenceText.size() >= 1 && data.referenceText.size() <= 2000
+        && (!('publisherUrl' in data) || (data.publisherUrl is string && data.publisherUrl.size() <= 500))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && (!('metadataSource' in data) || data.metadataSource in ['crossref', 'datacite', 'manual'])
+        && data.published is bool
+        && (!('displayOrder' in data) || data.displayOrder is number);
+    }
+
     // =========================================================================
     // COLLECTION MATCH RULES
     // =========================================================================
@@ -636,6 +683,17 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidId(inviteId) && isAdmin();
+    }
+
+    match /researchPublications/{pubId} {
+      allow get: if isValidId(pubId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isRootAdmin();
+      allow create: if isValidId(pubId) && isAdmin() && isValidPublication(incoming(), pubId)
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(pubId) && isAdmin() && isValidPublication(incoming(), pubId)
+        && incoming().id == existing().id && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(pubId) && isAdmin();
     }
   }
 }

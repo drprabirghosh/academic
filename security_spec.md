@@ -7,6 +7,7 @@
 4. **No `get()`/`exists()` inside `allow list`**: Collection queries use `resource.data.visibility` and verified token identity (`isRootAdmin()`) so queries never trigger O(n) read amplification.
 5. **Temporal & Structural Integrity**: Every document enforces strict `keys().hasAll(...)` and `keys().hasOnly(...)`, type/size bounds on all strings and bounded arrays (`<= 25` items), path ID validation (`^[a-zA-Z0-9_-]+$`), immutable `createdAt`/`uid` fields, and `request.time` timestamp enforcement.
 6. **Public Write Protection**: `/contactMessages` and `/newsletterSubscribers` allow anonymous creation with strict field whitelisting and length caps (`status == 'unread'` / `'active'`), while reading, updating, or deleting submissions is strictly restricted to admins.
+7. **Research Publications Draft Isolation**: `/researchPublications/{pubId}` restricts public/student `get` and `list` queries exclusively to `published == true`, while writes (`create`, `update`, `delete`) are restricted strictly to verified admins with schema validation.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Self-Admin Escalation**: `POST /users/{uid}` with `{ role: 'admin', status: 'approved' }` by a student -> `PERMISSION_DENIED`.
@@ -21,3 +22,5 @@
 10. **Contact Inbox Scraping**: `GET /contactMessages/{id}` or `LIST /contactMessages` by a student -> `PERMISSION_DENIED`.
 11. **Unbounded Array Exhaustion**: Creating `/documents/{id}` with 50 tags -> `PERMISSION_DENIED`.
 12. **Self-Approval Bypass**: Student updating their own `/studentProfiles/{uid}` from `status: 'pending'` to `status: 'approved'` -> `PERMISSION_DENIED`.
+13. **Unpublished Research Scraping / Student Write**: `GET /researchPublications/{pubId}` where `published == false` or `POST /researchPublications/{pubId}` by a student -> `PERMISSION_DENIED`.
+

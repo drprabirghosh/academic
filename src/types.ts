@@ -382,3 +382,46 @@ export interface ContactMessage {
   status: 'unread' | 'read' | 'archived';
   createdAt?: unknown;
 }
+
+export type PublicationCategory = 'journals' | 'conferences' | 'bookChapters' | 'patents';
+
+export type PatentStatus = 'Filed' | 'Published' | 'Granted' | 'Other';
+
+export interface ResearchPublication {
+  id: string;
+  category: PublicationCategory;
+  title: string;
+  authors: string[];
+  publicationName?: string;
+  bookTitle?: string;
+  editors?: string[];
+  publisher?: string;
+  year: number;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  articleNumber?: string;
+  chapterNumber?: string;
+  conferenceLocation?: string;
+  conferenceDates?: string;
+  onlineDate?: string;
+  doi?: string;
+  isbn?: string;
+  issn?: string;
+  patentNumber?: string;
+  applicationNumber?: string;
+  patentAuthority?: string;
+  filingDate?: string;
+  publicationDate?: string;
+  grantDate?: string;
+  patentStatus?: PatentStatus;
+  referenceText: string;
+  publisherUrl?: string;
+  notes?: string;
+  metadataSource?: 'crossref' | 'datacite' | 'manual';
+  published: boolean;
+  displayOrder?: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+

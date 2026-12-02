@@ -37,6 +37,7 @@ import {
   CmsPage,
   DocumentItem,
   MediaItem,
+  ResearchPublication,
   StudentGroup,
   StudentProfile,
   Subject,
@@ -66,6 +67,7 @@ interface AppContextValue {
   announcements: Announcement[];
   groups: StudentGroup[];
   mediaItems: MediaItem[];
+  publications: ResearchPublication[];
   usingSeedFallback: boolean;
   darkMode: boolean;
   setDarkMode: (val: boolean) => void;
@@ -106,6 +108,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [announcements, setAnnouncements] = useState<Announcement[]>(SEED_ANNOUNCEMENTS);
   const [groups, setGroups] = useState<StudentGroup[]>(SEED_GROUPS);
   const [mediaItems, setMediaItems] = useState<MediaItem[]>(SEED_MEDIA);
+  const [publications, setPublications] = useState<ResearchPublication[]>([]);
   const [usingSeedFallback, setUsingSeedFallback] = useState(true);
 
   const [darkMode, setDarkModeState] = useState<boolean>(() => {
@@ -474,6 +477,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setMediaItems(mediaSnap.docs.map((d) => d.data() as MediaItem));
         }
       }
+
+      // 8. Research Publications (never fabricate fallback records)
+      try {
+        const pubQuery = isRoot
+          ? collection(db, 'researchPublications')
+          : query(collection(db, 'researchPublications'), where('published', '==', true));
+        const pubSnap = await getDocs(pubQuery);
+        const pubList = pubSnap.docs.map((d) => d.data() as ResearchPublication);
+        pubList.sort((a, b) => {
+          if (b.year !== a.year) return b.year - a.year;
+          return (b.displayOrder ?? 0) - (a.displayOrder ?? 0);
+        });
+        setPublications(pubList);
+      } catch (pubErr) {
+        console.warn('Research publications fetch warning:', pubErr);
+        setPublications([]);
+      }
     } catch (err) {
       console.warn('Firestore fetch warning (falling back safely if needed):', err);
     }
@@ -677,6 +697,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       announcements,
       groups,
       mediaItems,
+      publications,
       usingSeedFallback,
       darkMode,
       setDarkMode,
@@ -704,6 +725,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       announcements,
       groups,
       mediaItems,
+      publications,
       usingSeedFallback,
       darkMode,
       setDarkMode,

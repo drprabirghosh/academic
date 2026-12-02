@@ -323,6 +323,49 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "code", "used", "createdAt"]
+    },
+    "ResearchPublication": {
+      "title": "ResearchPublication",
+      "description": "Academic journal paper, conference paper, book chapter, or patent record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["journals", "conferences", "bookChapters", "patents"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "authors": { "type": "array" },
+        "publicationName": { "type": "string", "maxLength": 300 },
+        "bookTitle": { "type": "string", "maxLength": 300 },
+        "editors": { "type": "array" },
+        "publisher": { "type": "string", "maxLength": 200 },
+        "year": { "type": "number" },
+        "volume": { "type": "string", "maxLength": 40 },
+        "issue": { "type": "string", "maxLength": 40 },
+        "pages": { "type": "string", "maxLength": 60 },
+        "articleNumber": { "type": "string", "maxLength": 60 },
+        "chapterNumber": { "type": "string", "maxLength": 40 },
+        "conferenceLocation": { "type": "string", "maxLength": 200 },
+        "conferenceDates": { "type": "string", "maxLength": 100 },
+        "onlineDate": { "type": "string", "maxLength": 60 },
+        "doi": { "type": "string", "maxLength": 200 },
+        "isbn": { "type": "string", "maxLength": 60 },
+        "issn": { "type": "string", "maxLength": 60 },
+        "patentNumber": { "type": "string", "maxLength": 100 },
+        "applicationNumber": { "type": "string", "maxLength": 100 },
+        "patentAuthority": { "type": "string", "maxLength": 160 },
+        "filingDate": { "type": "string", "maxLength": 60 },
+        "publicationDate": { "type": "string", "maxLength": 60 },
+        "grantDate": { "type": "string", "maxLength": 60 },
+        "patentStatus": { "type": "string", "enum": ["Filed", "Published", "Granted", "Other"] },
+        "referenceText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "publisherUrl": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "metadataSource": { "type": "string", "enum": ["crossref", "datacite", "manual"] },
+        "published": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "title", "authors", "year", "referenceText", "published", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -389,6 +432,10 @@
     "/invitations/{inviteId}": {
       "schema": { "$ref": "#/entities/StudentInvitation" },
       "description": "Student registration invitation codes."
+    },
+    "/researchPublications/{pubId}": {
+      "schema": { "$ref": "#/entities/ResearchPublication" },
+      "description": "Academic research publications (journals, conferences, book chapters, patents)."
     }
   }
 }

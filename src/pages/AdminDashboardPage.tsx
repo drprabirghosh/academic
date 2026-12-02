@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import {
+  BookMarked,
   BookOpen,
   ExternalLink,
   FileText,
@@ -31,6 +32,7 @@ import { AdminPageAndBioManager } from '../components/admin/AdminPageAndBioManag
 import { AdminStudentAndAccessManager } from '../components/admin/AdminStudentAndAccessManager';
 import { AdminMediaAndAnnouncements } from '../components/admin/AdminMediaAndAnnouncements';
 import { AdminSettingsAndSeo } from '../components/admin/AdminSettingsAndSeo';
+import { AdminPublicationsManager } from '../components/admin/AdminPublicationsManager';
 
 type AdminTab =
   | 'overview'
@@ -38,6 +40,7 @@ type AdminTab =
   | 'subjects'
   | 'documents'
   | 'pages'
+  | 'publications'
   | 'students'
   | 'access'
   | 'media'
@@ -83,6 +86,7 @@ export const AdminDashboardPage: React.FC = () => {
     { id: 'subjects', label: 'Subjects & Units', icon: GraduationCap },
     { id: 'documents', label: 'Document Repository', icon: FileText },
     { id: 'pages', label: 'Pages & Biography', icon: LayoutTemplate },
+    { id: 'publications', label: 'Research Publications', icon: BookMarked },
     { id: 'students', label: 'Students & Groups', icon: Users },
     { id: 'access', label: 'Access Control', icon: Shield },
     { id: 'media', label: 'Media Library', icon: ImageIcon },
@@ -212,6 +216,7 @@ export const AdminDashboardPage: React.FC = () => {
           {activeTab === 'subjects' && <AdminSubjectManager />}
           {activeTab === 'documents' && <AdminDocumentManager />}
           {activeTab === 'pages' && <AdminPageAndBioManager />}
+          {activeTab === 'publications' && <AdminPublicationsManager />}
           {activeTab === 'students' && (
             <AdminStudentAndAccessManager
               students={students}

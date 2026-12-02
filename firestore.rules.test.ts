@@ -93,5 +93,13 @@ export const DIRTY_DOZEN_CASES = [
     auth: { uid: 'student_123', email: 'student@example.com', email_verified: true },
     payload: { status: 'approved' },
     expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '13. Student Write or Draft Read on /researchPublications/{pubId}',
+    operation: 'create',
+    path: '/researchPublications/pub_fake_1',
+    auth: { uid: 'student_123', email: 'student@example.com', email_verified: true },
+    payload: { id: 'pub_fake_1', category: 'journals', title: 'Test', authors: ['A. Student'], year: 2025, referenceText: 'Test', published: true },
+    expected: 'PERMISSION_DENIED'
   }
 ];
